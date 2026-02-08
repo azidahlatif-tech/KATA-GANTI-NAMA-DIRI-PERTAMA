@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaguh Kata Ganti Nama</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --danger: #f44336;
+            --light: #f9f9f9;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #e3f2fd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        #game-container {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 5px solid var(--secondary);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .question-box {
+            font-size: 1.8rem;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #fff9c4;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            color: white;
+        }
+
+        #btn-ya { background-color: var(--primary); }
+        #btn-tidak { background-color: var(--danger); }
+
+        .btn:active { transform: scale(0.95); }
+
+        #feedback {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            color: white;
+            z-index: 100;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: var(--secondary);
+            width: 0%;
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="header">
+        <div>Tahap: <span id="level">1</span></div>
+        <div>Markah: <span id="score">0</span></div>
+    </div>
+    <div class="progress-bar"><div id="progress-fill"></div></div>
+    
+    <div class="question-box" id="question">
+        Sedia untuk bermula?
+    </div>
+
+    <p>Condong ke Kiri (YA) atau Kanan (TIDAK)</p>
+    
+    <div class="controls">
+        <button id="btn-ya" class="btn" onclick="checkAnswer(true)">⬅ YA</button>
+        <button id="btn-tidak" class="btn" onclick="checkAnswer(false)">TIDAK ➡</button>
+    </div>
+</div>
+
+<div id="feedback"></div>
+
+<script>
+    const questions = [
+        { q: "<strong>Saya</strong> suka makan nasi lemak.", ans: true },
+        { q: "<strong>Dia</strong> kawan baik saya.", ans: false },
+        { q: "<strong>Kami</strong> pergi ke sekolah bersama.", ans: true },
+        { q: "<strong>Kamu</strong> sudah siapkan kerja sekolah?", ans: false },
+        { q: "Mari <strong>kita</strong> jaga kebersihan.", ans: true },
+        { q: "<strong>Aku</strong> mahu menjadi angkasawan.", ans: true },
+        { q: "<strong>Mereka</strong> sedang bermain bola.", ans: false }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    function showQuestion() {
+        if(currentIdx < questions.length) {
+            document.getElementById('question').innerHTML = questions[currentIdx].q;
+            updateProgress();
+        } else {
+            endGame();
+        }
+    }
+
+    function checkAnswer(userAns) {
+        const correctAns = questions[currentIdx].ans;
+        const feedbackDiv = document.getElementById('feedback');
+        
+        feedbackDiv.style.display = 'flex';
+        
+        if(userAns === correctAns) {
+            score += 10;
+            document.getElementById('score').innerText = score;
+            feedbackDiv.style.backgroundColor = 'rgba(76, 175, 80, 0.9)';
+            feedbackDiv.innerText = "BETUL! 🌟";
+        } else {
+            feedbackDiv.style.backgroundColor = 'rgba(244, 67, 54, 0.9)';
+            feedbackDiv.innerText = "OPPS! SALAH ❌";
+        }
+
+        setTimeout(() => {
+            feedbackDiv.style.display = 'none';
+            currentIdx++;
+            showQuestion();
+        }, 1000);
+    }
+
+    function updateProgress() {
+        const percent = (currentIdx / questions.length) * 100;
+        document.getElementById('progress-fill').style.width = percent + '%';
+    }
+
+    function endGame() {
+        document.getElementById('game-container').innerHTML = `
+            <h2>Tahniah! Permainan Tamat</h2>
+            <p style="font-size: 2rem">Markah Akhir: ${score}</p>
+            <button onclick="location.reload()" class="btn" style="background: var(--secondary)">Main Lagi</button>
+        `;
+    }
+
+    // Simulasi Condong Kepala menggunakan Keyboard
+    document.addEventListener('keydown', (e) => {
+        if(e.key === "ArrowLeft" || e.key === "a") checkAnswer(true);
+        if(e.key === "ArrowRight" || e.key === "d") checkAnswer(false);
+    });
+
+    showQuestion();
+</script>
+
+</body>
+</html>
